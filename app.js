@@ -157,6 +157,11 @@ const STATE = {
 }
 
 /* ----------- data definitions ----------- */
+const GPSRecord = {
+  new: () => {
+    
+  }
+}
 const TriggerPoint = {
   new: () => {return {id: crypto.randomUUID(), name: "", lat: 0, lon: 0, rad: 0.01, heading: null, headingTolerance: null, minSpeed: null, maxSpeed: null}},
   renderEditDiv: (tp) => {
@@ -368,7 +373,6 @@ function renderLog() {
 async function logPoint(passive = false, passiveData = {}) {
   // inserts the data on the active form into the db
   const b = $("#logbtn"); b.disabled = true;
-  console.log({passive})
   try {
     if (!STATE.gpsFix || Date.now() - STATE.gpsFix.timestamp > 15000) {
       // location data is stale or unknown
@@ -432,19 +436,18 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function passiveLog() {
   // log when passing set points
+  let t = new Date().toLocaleTimeString()
   if (!STATE.gpsFix) return;
   if (STATE.currView !== 'log') return;
-  // console.log('hello')
-  let triggered = false;
   if (!!currForm().usesTriggerPoints) {
     let { latitude, longitude, heading, speed } = STATE.gpsFix.coords;
+    speed = speed * METERS_P_S_MPH
+    let triggered = false;
+
     (currForm().triggerPoints || []).forEach(tp => {
       let hSpan = 2 * tp.headingTolerance
       let hOffset = (( heading - (tp.heading - tp.headingTolerance) ) + 360) % 360 // difference between recorded heading and desired
-      speed = speed * METERS_P_S_MPH
       if (
-        // this triggerPoint has not already caused a passive Log
-        tp !== STATE.activeTrigger &&
         // heading on triggerPoint is either not set (user doesn't care) or falls into desired range
         (tp.heading === null || (hOffset <= hSpan && heading !== null)) &&
         // minspeed on triggerPoint is either not set (user doesn't care) or falls into desired range
@@ -453,14 +456,22 @@ function passiveLog() {
         (tp.maxSpeed === null || speed <= tp.maxSpeed) &&
         haversine(tp.lat, tp.lon, latitude, longitude) < tp.rad
       ) {
-        STATE.activeTrigger = tp;
-        logPoint(true, { passive: true, speed, heading, triggerName: tp.name });
         triggered = true;
+        console.log(t, 'hit trigger!')
+        if (STATE.activeTrigger === tp) {
+          // if this triggerpoint was the last to trigger, do not record again
+          console.log(t, 'no thanks!')
+        } else {
+          STATE.activeTrigger = tp;
+          console.log(t, 'logging!')
+          logPoint(true, { passive: true, speed, heading, triggerName: tp.name });
+        }
       }
     });
+
+    // if nothing triggered reset the active trigger
     if (!triggered) {
-      console.log('over here', STATE.activeTrigger)
-      // if nothing triggered reset the active trigger
+      console.log(t, 'reseting!')
       STATE.activeTrigger = null;
     }
   }
@@ -777,7 +788,7 @@ function renderForm() {
     }})), 
     (currForm().usesTriggerPoints ? [
       el("span", {}, "Interval to check (s)"),
-      el("input", {type: "number", value: currForm().autoLogInterval || 1, onchange: async (e) => {
+      el("input", {type: "number", name: "loginterval", value: currForm().autoLogInterval || 1, onchange: async (e) => {
         currForm().autoLogInterval = Number(e.target.value);
         await saveForms();
         clearInterval(STATE.passiveLogIntervalId);

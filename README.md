@@ -4,7 +4,7 @@ TODO
 - passiveData in its own field
 - clear intervals when not needed
 - only log once per trigger point while inside geofence
-- whats up with the speed on the passiveData being massive
+    - done. should this memory of the last geofence persist indefinitely?
 - stuck on 'Getting GPS fix...' while still logging
 - Stops
     - clean up the porches
