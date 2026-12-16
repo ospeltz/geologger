@@ -1,38 +1,38 @@
-TODO
+# geologger
 
-- currently there is no way to delete points related to forms that no longer exist
-- passiveData in its own field
-- clear intervals when not needed
-- only log once per trigger point while inside geofence
-    - done. should this memory of the last geofence persist indefinitely?
-- stuck on 'Getting GPS fix...' while still logging
-- Stops
-    - clean up the porches
-    - check taylor building, CG, and Elk Riv Xing
-- done? load db info from local db on connectSupabase dialog.
-- split forms, fields and 'autoLogs' into separate fields
-- object orient
-    - Forms object, Fields object, TriggerPoint object, Record object
-    - this would also require the forms object to be more sql like and less jsony
-- back up forms to remote db
-    - lock forms that aren't created by user
-- sign in link that prepopulates the db fields
-- comment and understand css
-- dbSync
-    - more information to user on syncing 
-    - how to reflect edits made on remote db copied to local
-    - points tab, get data from cloud?
-- style
-    - too much bottom margin in landscape
-    - style timestamp input on edit screen
-    - minus button on counters on iphone not centered
-    - spacing between inputs and buttons on dialogs
-    - edit screen no focus on input
-    - lock zoom on landscape
+This is a simple web app designed for iPhones and mobile that allows the user log arbitrary data with attached time and geolocation information. 
 
+## Set up
 
-down the line
-- load data in chunks for when there are lots of points?
-- display custom aggregates of data in log view
-- map view
-- shared forms
+- On safari, or preferred web browser, go to Share options, then "Add to home screen"  
+    - this will install the files of the app to your phone and allow it to work offline. 
+- When prompted for location access, grant it, this allows the app to use the phones location to log the information. 
+- If prompted for access to local storage, allow that as well. This allows the data the user creates to be stored in the IndexedDB of the browser
+- The app allows for exports of user created data to geoJSON and csv out of the box
+- If you wish to connect the app to a [supabase](https://supabase.com/) database online so that data can be stored easily in the cloud, this is possible
+    - First create a free account at supabase
+    - Create an org and a project where you want your data to live
+    - The app expects a table already created called `records`, this can be created with the following SQL
+    ```
+    create table public.records (
+    uid uuid not null,
+    ts timestamp with time zone not null,
+    form text not null,
+    lat double precision not null,
+    lon double precision not null,
+    acc real null,
+    alt real null,
+    data jsonb not null default '{}'::jsonb,
+    user_id uuid null default auth.uid (),
+    constraint records1_pkey primary key (uid)
+    ) TABLESPACE pg_default;
+    ```
+    - On geologger, on the 'Export' tab, click 'Connect supabase db' and fill in the requested information
+        - the url should look like `https://[your project id].supabase.co` where your project ID can be found in supabase under 'Project Settings > General' on supabase
+        - the publishable key can be found on 'Project Settings > API keys'
+            - *DO NOT USE YOUR SECRET KEY THAT STARTS WITH `sb_secret_blahblahblah`*
+        - On supabase, under 'Authentication > Users' create a username and password for yourself, and use this to sign in on geologger
+        - Once all of this information is supplied, click 'Sign In' and a success message should pop up
+
+## Usage
+
