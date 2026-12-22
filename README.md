@@ -35,4 +35,51 @@ This is a simple web app designed for iPhones and mobile that allows the user lo
         - Once all of this information is supplied, click 'Sign In' and a success message should pop up
 
 ## Usage
+### Log
+This is the main function of the app. User defined fields will appear here for the user to enter their data to be logged when pressing the log button. 
+- The active form can be changed with the dropdown in the header. Multiple forms can be created with their own distinct fields
+- The bar at the top displays the current accuracy of the GPS reading, its freshness, and the user's speed in MPH
+- If selected on the Fields tab, a clock will also be displayed above the user defined fields
 
+### Points
+This tab shows points recorded by the user saved locally to the phone. *This does NOT reflect data that may be in a linked database*
+- The form dropdown at the top filters which points are showing, only points for the active form are shown
+- The user can delete recorded points
+    - If a database is linked, this delete is pushed to the database immediately
+- The user can edit recorded points
+    - The editing allows the user to add, alter or delete any custom field.
+    - A edit is not pushed to a linked database until the user syncs (on the Export tab)
+### Fields
+This is where the user defines their custom fields.
+- At the top are Form level controls. The user can rename the current form, delete the current form, or create a new one
+- The user can toggle for each form whether to display a clock on the Log tab
+- Below are the field controls
+    - The user can add new fields with 'Add field', change the order of the fields with 'Move up' and 'Move down' or delete the fields
+    - Fields should have a descriptive label that does not contain special character
+    - Each field has a toggle that indicates if its value should be kept after logging. If unchecked, the field will reset to its default value after the Log button is pressed on the Log tab. If checked, whatever user enter value will be retained after each log
+    - Fields can be counters, dropdowns, radio buttons, checkboxes, numbers, short text or long text
+        - counters behave like a ticker, saving an integer
+        - dropdowns can have null values (indicated by '-'). The values will be strings and can not contain commas
+        - radio buttons can not be null, and can also not contain commas
+        - checkboxes are true false
+- Below is a toggle for auto log locations
+    - If selected, the user can define geofences in which the app will automatically log data
+    - If selected, the user should define the interval in seconds at which the app should check if the users location falls into the defined geofences
+    - The user defined geofences have:
+        - a name, which gets logged with any triggered logs
+        - a center, defined by degree latitude and longitude
+        - a radius, in miles, around the center in which the log should be triggered
+        - if desired the user can define other values to make the triggering of logs more specific. If these are left blank, they will not impact the triggering
+            - The user can set a minimum or maximum speed (in mph) that the GPS data can be detecting in order to trigger the log
+            - The user can define a heading (0 to 360, 0 being North, 180 being South) that the GPS must be detecting in order to log
+                - If setting a heading the user should also define a tolerance. Headings within the desired heading +/- this tolerance will be accepted
+### Export
+This tab can be used to get your data into other formats and locations.
+- The 'Connect supabase db' button is covered in the Setup section
+- If connected to a db 'Sync to supabase db' will push any new points or edits to existing points to the database, of all forms
+- 'Alter supabase connection' can be used to change the database connection, refresh the connection if it has become stale, or sign out of the connection
+- 'Export CSV' will export all points of all forms to a csv file, this can be saved locally on the phone, or emailed
+- 'Export GeoJSON' works similarly but with a geoJSON file
+- 'Back up forms' will create a backup file of the users created forms. This will encode all the custom fields, the geofences and their behavior. It will *NOT* save the points along with it
+- 'Restore forms from backup' will take the file created by the previous function and restore the forms to memory
+- 'Delete all points' will delete all points saved locally. This will *not* touch any points saved in a connected database 
